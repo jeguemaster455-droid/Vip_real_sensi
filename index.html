@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENSI PRO 07 - VIP</title>
+    <style>
+        :root {
+            --bg-principal: #0a0a0a;
+            --bg-card: #141414;
+            --vermelho: #e60026;
+            --texto-cinza: #a0a0a0;
+            --gradiente: linear-gradient(90deg, #e60026, #ffffff);
+        }
+
+        body { background-color: var(--bg-principal); color: white; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 420px; }
+        
+        h1 { color: var(--vermelho); font-size: 24px; text-align: center; margin-bottom: 5px; }
+        .subtitle { color: var(--texto-cinza); font-size: 13px; text-align: center; margin-bottom: 25px; }
+        
+        h2 { font-size: 12px; color: var(--vermelho); text-transform: uppercase; letter-spacing: 1px; margin: 20px 0 10px; display: flex; align-items: center; gap: 8px; }
+
+        /* --- INPUTS E BOTÕES --- */
+        input { width: 100%; padding: 15px; border-radius: 12px; border: 1px solid #222; background: var(--bg-card); color: white; box-sizing: border-box; outline: none; margin-bottom: 10px; transition: 0.3s; }
+        input:focus { border-color: var(--vermelho); }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        .btn-opt { background: var(--bg-card); color: #666; padding: 12px 5px; border-radius: 10px; border: 1px solid #222; cursor: pointer; font-size: 11px; font-weight: bold; text-align: center; }
+        .btn-opt.active { background: #1a050a; border-color: var(--vermelho); color: white; }
+
+        .btn-gerar { width: 100%; background: var(--vermelho); color: white; padding: 18px; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; margin-top: 25px; font-size: 16px; box-shadow: 0 4px 15px rgba(230, 0, 38, 0.3); }
+
+        /* --- ESTILO DAS BARRAS (IGUAL À FOTO) --- */
+        #resultado { display: none; margin-top: 30px; }
+        .box-sensi { background: var(--bg-card); border-radius: 20px; padding: 20px; border: 1px solid #1a1a1a; margin-bottom: 15px; }
+        
+        .item-sensi { margin-bottom: 15px; }
+        .info-topo { display: flex; justify-content: space-between; margin-bottom: 6px; }
+        .label-sensi { font-size: 11px; text-transform: uppercase; font-weight: 800; }
+        .num-sensi { font-weight: 900; font-size: 14px; color: var(--vermelho); }
+        
+        .barra-bg { height: 6px; background: #222; border-radius: 10px; overflow: hidden; }
+        .barra-fill { height: 100%; background: var(--gradiente); width: 0%; transition: 1.5s cubic-bezier(0.1, 0.7, 1.0, 0.1); }
+
+        /* --- SISTEMA OPERACIONAL --- */
+        .grid-os { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .card-os { background: var(--bg-card); border-radius: 15px; padding: 15px; border: 1px solid #1a1a1a; text-align: center; }
+        .label-os { color: var(--texto-cinza); font-size: 10px; font-weight: bold; text-transform: uppercase; display: block; }
+        .val-os { font-size: 22px; font-weight: 900; margin-top: 5px; display: block; }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>SENSI PRO 07 🎯</h1>
+        <p class="subtitle">Gerador de Sensibilidade Adaptada</p>
+
+        <h2>Marca do Celular</h2>
+        <input type="text" id="marca" placeholder="Ex: Samsung A03">
+
+        <h2>Modo</h2>
+        <div class="options-grid">
+            <div class="btn-opt" onclick="select(this, 'modo')">NORMAL</div>
+            <div class="btn-opt" onclick="select(this, 'modo')">ESPECIAL</div>
+            <div class="btn-opt active" onclick="select(this, 'modo')">LENDÁRIA</div>
+        </div>
+
+        <h2>Famoso / DPI</h2>
+        <div style="display: flex; gap: 10px;">
+            <input type="text" id="famoso" placeholder="Ex: Nobru">
+            <input type="number" id="dpi" placeholder="DPI">
+        </div>
+
+        <button class="btn-gerar" onclick="gerarSensi()">GERAR CONFIGURAÇÃO VIP 🚀</button>
+
+        <!-- RESULTADO ESTILIZADO -->
+        <div id="resultado">
+            <h2>⚡ Sensibilidade do Jogo</h2>
+            <div class="box-sensi" id="lista-barras"></div>
+
+            <h2>⚙️ Sistema Operacional</h2>
+            <div class="grid-os">
+                <div class="card-os">
+                    <span class="label-os">Vel. Cursor</span>
+                    <span class="val-os" id="res-vel">--</span>
+                </div>
+                <div class="card-os">
+                    <span class="label-os">Cursor Móvel</span>
+                    <span class="val-os" style="font-size: 16px;">PRECISO</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let config = { modo: 'LENDÁRIA' };
+
+        function select(element, group) {
+            const buttons = element.parentElement.querySelectorAll('.btn-opt');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+            config[group] = element.innerText;
+        }
+
+        function gerarSensi() {
+            const dpi = parseInt(document.getElementById('dpi').value) || 600;
+            const resDiv = document.getElementById('resultado');
+            const lista = document.getElementById('lista-barras');
+            
+            // Sua lógica de cálculo mantida
+            let multiplicador = config.modo === "LENDÁRIA" ? 1.5 : (config.modo === "ESPECIAL" ? 1.2 : 1.0);
+            let ajusteDpi = dpi > 800 ? 0.8 : (dpi < 500 ? 1.3 : 1.0);
+            
+            const calcular = (base) => Math.floor((base * ajusteDpi * multiplicador) + (Math.random() * 15));
+
+            const sensis = [
+                { nome: "Geral", base: 95 },
+                { nome: "Ponto Vermelho", base: 85 },
+                { nome: "Mira 2x", base: 90 },
+                { nome: "Mira 4x", base: 92 },
+                { nome: "Mira AWM", base: 30 }
+            ];
+
+            resDiv.style.display = 'block';
+            lista.innerHTML = "";
+
+            sensis.forEach(s => {
+                let valorFinal = calcular(s.base);
+                if(valorFinal > 200) valorFinal = 200; // Limite para não quebrar a barra
+
+                lista.innerHTML += `
+                    <div class="item-sensi">
+                        <div class="info-topo"><span class="label-sensi">${s.nome}</span><span class="num-sensi">${valorFinal}</span></div>
+                        <div class="barra-bg"><div class="barra-fill" style="width: ${valorFinal/2}%"></div></div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('res-vel').innerText = Math.floor(Math.random() * 20 + 100);
+            resDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
+
